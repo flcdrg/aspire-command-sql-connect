@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/flcdrg.Aspire.Hosting.Sql.Commands.VsCode/flcdrg.Aspire.Hosting.Sql.Commands.VsCode.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/SqlConnectSample.AppHost/SqlConnectSample.AppHost.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/flcdrg.Aspire.Hosting.Sql.Commands.VsCode.Tests/flcdrg.Aspire.Hosting.Sql.Commands.VsCode.Tests.csproj" />
+  </Folder>
+</Solution>

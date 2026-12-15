@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
+    <ProjectReference Include="../../src/flcdrg.Aspire.Hosting.Sql.Commands.VsCode/flcdrg.Aspire.Hosting.Sql.Commands.VsCode.csproj" IsAspireProjectResource="false" />
+  </ItemGroup>
+</Project>
