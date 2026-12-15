@@ -24,6 +24,10 @@ azure.AddDatabase("cloud-db").WithSqlConnectCommand();
 
 Select **Connect with VS Code** on the server or database resource in the Aspire dashboard, or invoke `connect-vscode-mssql` with the Aspire CLI. The extension's `/connect` action may connect using an existing matching profile or open a prefilled connection dialog; a saved profile can take precedence over supplied options. Sign in or enter a password if needed.
 
+The same registration also adds **Copy SQL password** (`copy-sql-password`). Select it to open a text response dialog, then click **Copy** to copy the password on your dashboard computer. It does not automatically write to the clipboard or launch VS Code. Only SQL-login passwords are returned, never Entra service-principal secrets.
+
+The password command is disabled for resources that are not running and for Azure SQL resources using Entra authentication. Azure SQL configured with `RunAsContainer()` is supported. Availability is based on resource type and running state; unusual passwordless SQL configurations may show an enabled command, but execution checks again and returns a no-password message.
+
 The command resolves the resource's connection string when invoked and translates the server (including an assigned port), database, user, authentication, `Encrypt` and `TrustServerCertificate` into individual URI options. SQL login, integrated authentication, Active Directory Default and Active Directory Service Principal are supported. Other authentication modes or additional connection-string options are rejected instead of silently changing their meaning. Actual availability depends on the mssql extension and SQL Tools Service version.
 
 ### Passwords
@@ -35,6 +39,8 @@ sql.WithSqlConnectCommand(includePassword: true);
 ```
 
 **Warning:** password-bearing URIs can be exposed through the OS, process arguments and protocol handlers. The current mssql extension logs the full incoming URI, including the password. The command does not override the extension's password-saving default, which may save a supplied password. Use this option only in a trusted environment.
+
+**Copy SQL password** avoids placing the password in the URI, but deliberately exposes it in the command response: CLI/API callers can retrieve it too, and CLI output can be captured or redirected. Treat dashboard access, command responses and clipboard history as sensitive; do not share or log password responses. The command does not clear your clipboard.
 
 ## Sample
 
