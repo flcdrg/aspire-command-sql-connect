@@ -54,4 +54,18 @@ The sample defaults to a local SQL Server container. To use Azure SQL instead, c
 
 ## Build and release
 
-Run `dotnet test -c Release` and `dotnet pack -c Release`. Packages are written to `artifacts/packages`. The build workflow prepares release-draft assets on `main`; the publish workflow pushes release assets to NuGet.org after a release is published. Configure a NuGet.org trusted publisher for this repository and `.github/workflows/publish.yml`, the GitHub `production` environment, and its `NUGET_USER` secret before releasing. Building does not publish a package.
+Run `dotnet test -c Release` and `dotnet pack -c Release`. Packages are written to `artifacts/packages`. Local builds and manual builds outside `main` default to `0.0.0-local`. Pull request builds use `0.0.0-pr.<number>.<run>.<attempt>`. To reproduce a release build, check out its tag and run `dotnet pack -c Release -p:Version=1.2.3` with the tag's version, without the `v`.
+
+On pushes and manual builds of `main`, [Release Drafter](.github/release-drafter.yml) uses the highest increment from merged **pull request titles** since the last published stable release:
+
+| Title example | Increment |
+| --- | --- |
+| `fix(sql)!: remove an option` or `feat!: change the API` | Major |
+| `feat(sql): add a command` | Minor |
+| `fix: handle missing settings`, maintenance or any other title | Patch |
+
+Labels, PR bodies and individual commit messages do not affect the version. With no merged PRs, the increment defaults to patch. Merging more fixes into an unpublished draft does not increment the patch again.
+
+The [build workflow](.github/workflows/build.yml) calculates the version without changing the draft, then builds, tests and packs that commit. **Wait for the draft and package upload to succeed** before publishing the GitHub release manually. If the published release changes during the build, rerun the workflow on `main`.
+
+The [publish workflow](.github/workflows/publish.yml) checks the package and symbols against the published tag and commit before pushing those assets to NuGet.org. Configure a NuGet.org trusted publisher for this repository and `.github/workflows/publish.yml`, the GitHub `production` environment, and its `NUGET_USER` secret before releasing. Building does not publish a package.

@@ -20,6 +20,35 @@ jobs:
           tag: ${{ github.event.release.tag_name }}
           file: '/.+\.(nupkg|snupkg)$/'
           token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify packages against the published tag and commit
+        shell: python3 {0}
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          import os
+          from pathlib import Path
+          from xml.etree import ElementTree
+          from zipfile import ZipFile
+
+          package_id = "flcdrg.Aspire.Hosting.Sql.Commands.VsCode"
+          tag = os.environ["RELEASE_TAG"]
+          version = tag.removeprefix("v")
+          expected = {f"{package_id}.{version}.{ext}" for ext in ("nupkg", "snupkg")}
+          assets = {path.name for path in Path.cwd().glob("*.*nupkg")}
+          if not tag.startswith("v") or assets != expected:
+              raise SystemExit(f"Expected {sorted(expected)} for {tag}, found {sorted(assets)}")
+
+          for asset in assets:
+              with ZipFile(asset) as package:
+                  manifest = ElementTree.fromstring(package.read(f"{package_id}.nuspec"))
+              metadata = manifest.find("{*}metadata")
+              if metadata is None:
+                  raise SystemExit(f"{asset}: missing package metadata")
+              if metadata.findtext("{*}id") != package_id or metadata.findtext("{*}version") != version:
+                  raise SystemExit(f"{asset}: package ID or version does not match {tag}")
+              repository = metadata.find("{*}repository")
+              if repository is None or repository.get("commit") != os.environ["GITHUB_SHA"]:
+                  raise SystemExit(f"{asset}: repository commit does not match the tagged commit")
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
