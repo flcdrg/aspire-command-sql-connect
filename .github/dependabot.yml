@@ -4,10 +4,13 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    prefix: chore
+
   - package-ecosystem: nuget
     directory: /
     schedule:
       interval: weekly
+    prefix: chore
     groups:
       sqlclient:
         patterns:
