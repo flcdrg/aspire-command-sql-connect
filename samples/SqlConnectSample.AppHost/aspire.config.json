@@ -1,5 +1,8 @@
 {
   "appHost": {
     "path": "SqlConnectSample.AppHost.csproj"
+  },
+  "sdk": {
+    "version": "17.0.2"
   }
 }

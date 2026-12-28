@@ -12,5 +12,6 @@
     <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <InternalsVisibleTo Include="flcdrg.Aspire.Hosting.Sql.Commands.VsCode.Tests" />
     <None Include="README.md" Pack="true" PackagePath="/" />
+    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 </Project>
