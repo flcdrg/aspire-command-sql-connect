@@ -1,6 +1,6 @@
 # Aspire SQL Connect for VS Code
 
-![NuGet Version](https://img.shields.io/nuget/v/flcdrg.Aspire.Hosting.Sql.Commands.VsCode)
+[![NuGet Version](https://img.shields.io/nuget/v/flcdrg.Aspire.Hosting.Sql.Commands.VsCode)](https://www.nuget.org/packages/flcdrg.Aspire.Hosting.Sql.Commands.VsCode)
 
 Adds a **Connect with VS Code** resource command for SQL Server and Azure SQL servers and databases. It asks the AppHost machine to open the [VS Code mssql extension](https://marketplace.visualstudio.com/items?itemName=ms-mssql.mssql); a successful command only confirms the launch request, not the connection.
 
