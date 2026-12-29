@@ -12,7 +12,7 @@ else
 {
     var sql = builder.AddSqlServer("sql");
     sql.WithSqlConnectCommand();
-    sql.AddDatabase("sample-db").WithSqlConnectCommand();
+    sql.AddDatabase("sample-db").WithSqlConnectCommand(true);
 }
 
 builder.Build().Run();
