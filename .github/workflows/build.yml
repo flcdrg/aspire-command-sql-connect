@@ -86,6 +86,7 @@ jobs:
             artifacts/packages/*.nupkg
             artifacts/packages/*.snupkg
           if-no-files-found: error
+          retention-days: 3
 
   update_release_draft:
     runs-on: ubuntu-latest
@@ -134,7 +135,7 @@ jobs:
           fi
       - uses: xresloader/upload-to-github-release@v1
         with:
-          file: 'artifacts/packages/*.nupkg;artifacts/packages/*.snupkg'
-          delete_file: '*.nupkg;*.snupkg'
+          file: "artifacts/packages/*.nupkg;artifacts/packages/*.snupkg"
+          delete_file: "*.nupkg;*.snupkg"
           overwrite: true
           release_id: ${{ steps.release.outputs.id }}

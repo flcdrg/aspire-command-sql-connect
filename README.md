@@ -1,5 +1,7 @@
 # Aspire SQL Connect for VS Code
 
+![NuGet Version](https://img.shields.io/nuget/v/flcdrg.Aspire.Hosting.Sql.Commands.VsCode)
+
 Adds a **Connect with VS Code** resource command for SQL Server and Azure SQL servers and databases. It asks the AppHost machine to open the [VS Code mssql extension](https://marketplace.visualstudio.com/items?itemName=ms-mssql.mssql); a successful command only confirms the launch request, not the connection.
 
 ## Install
@@ -58,11 +60,11 @@ Run `dotnet test -c Release` and `dotnet pack -c Release`. Packages are written 
 
 On pushes and manual builds of `main`, [Release Drafter](.github/release-drafter.yml) uses the highest increment from merged **pull request titles** since the last published stable release:
 
-| Title example | Increment |
-| --- | --- |
-| `fix(sql)!: remove an option` or `feat!: change the API` | Major |
-| `feat(sql): add a command` | Minor |
-| `fix: handle missing settings`, maintenance or any other title | Patch |
+| Title example                                                  | Increment |
+| -------------------------------------------------------------- | --------- |
+| `fix(sql)!: remove an option` or `feat!: change the API`       | Major     |
+| `feat(sql): add a command`                                     | Minor     |
+| `fix: handle missing settings`, maintenance or any other title | Patch     |
 
 Labels, PR bodies and individual commit messages do not affect the version. With no merged PRs, the increment defaults to patch. Merging more fixes into an unpublished draft does not increment the patch again.
 
