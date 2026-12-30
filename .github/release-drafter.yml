@@ -5,26 +5,37 @@ categories:
   - title: '🚀 Features'
     semver-increment: minor
     when:
-      conventional:
-        type: 'feat'
+      - labels:
+          - 'feature'
+          - 'enhancement'
+      - conventional:
+          types:
+            - 'feat'
   - title: '🐛 Bug Fixes'
     semver-increment: patch
     when:
-      conventional:
-        type: 'fix'
+      - labels:
+          - 'fix'
+          - 'bugfix'
+          - 'bug'
+      - conventional:
+          types:
+            - 'fix'
   - title: '🧰 Maintenance'
     semver-increment: patch
     when:
-      conventional:
-        types:
-          - 'chore'
-          - 'docs'
-          - 'refactor'
-          - 'perf'
-          - 'test'
-          - 'ci'
-          - 'build'
-          - 'style'
+      - label: 'chore'
+      - conventional:
+          types:
+            - 'chore'
+            - 'docs'
+            - 'refactor'
+            - 'perf'
+            - 'test'
+            - 'ci'
+            - 'build'
+            - 'style'
+            - 'dependencies'
   - type: 'version-resolver'
     semver-increment: major
     when:

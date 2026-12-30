@@ -32,6 +32,7 @@ Packages are written to `artifacts/packages`. Local builds default to `0.0.0-loc
 
 ## Versioning and release behavior
 
+- Agent-generated commit messages and PR titles must follow the Conventional Commits format (for example, `feat: ...`, `fix: ...`, or `feat(scope)!: ...`).
 - Release Drafter in `.github/release-drafter.yml` derives the release and package version from merged PR titles: a breaking `!` increments major, `feat` increments minor, and all other or unrecognized titles increment patch. The highest increment among PRs since the latest published release wins; with no PRs, the fallback is patch. Labels, PR bodies, and direct commit messages do not drive version selection.
 - On `main`, `.github/workflows/build.yml` resolves the version without updating the draft, then builds, tests, and packs that commit. After success it checks the draft and replaces its package and symbol assets. Wait for this workflow to finish before publishing the GitHub release manually.
 - `.github/workflows/publish.yml` publishes the attached assets to NuGet.org after checking package ID, version, and source commit against the release tag. Do not rebuild during publication.

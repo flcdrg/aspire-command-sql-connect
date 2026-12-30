@@ -80,11 +80,16 @@ jobs:
       - name: Pack and check release assets
         run: |
           dotnet pack --no-build -c Release -p:Version="$VERSION"
-          package="artifacts/packages/flcdrg.Aspire.Hosting.Sql.Commands.VsCode.$VERSION"
-          if [[ ! -f "$package.nupkg" || ! -f "$package.snupkg" ]]; then
-            echo "::error::Expected both package and symbols for $package"
-            exit 1
-          fi
+          packageIds=(
+            "flcdrg.Aspire.Hosting.Sql.Commands.VsCode"
+          )
+          for packageId in "${packageIds[@]}"; do
+            package="artifacts/packages/$packageId.$VERSION"
+            if [[ ! -f "$package.nupkg" || ! -f "$package.snupkg" ]]; then
+              echo "::error::Expected both package and symbols for $package"
+              exit 1
+            fi
+          done
       - name: Upload packages
         uses: actions/upload-artifact@v7
         with:
