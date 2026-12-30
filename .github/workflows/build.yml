@@ -60,17 +60,23 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "VERSION=$version" >> "$GITHUB_ENV"
-      - uses: actions/setup-dotnet@v6
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - uses: actions/cache@v6
+      - name: Cache dependencies
+        uses: actions/cache@v6
         with:
           path: ${{ env.NUGET_PACKAGES }}
           key: ${{ runner.os }}-dotnet-${{ hashFiles('global.json', '**/*.csproj', '**/Directory.Build.props', '**/Directory.Packages.props') }}
-          restore-keys: ${{ runner.os }}-dotnet-
-      - run: dotnet restore -p:Version="$VERSION"
-      - run: dotnet build --no-restore -c Release -p:Version="$VERSION"
-      - run: dotnet test --no-build -c Release -p:Version="$VERSION"
+          restore-keys: |
+            ${{ runner.os }}-dotnet-
+      - name: Restore
+        run: dotnet restore -p:Version="$VERSION"
+      - name: Build
+        run: dotnet build --no-restore -c Release -p:Version="$VERSION"
+      - name: Test
+        run: dotnet test --no-build -c Release -p:Version="$VERSION"
       - name: Pack and check release assets
         run: |
           dotnet pack --no-build -c Release -p:Version="$VERSION"
@@ -79,7 +85,8 @@ jobs:
             echo "::error::Expected both package and symbols for $package"
             exit 1
           fi
-      - uses: actions/upload-artifact@v7
+      - name: Upload packages
+        uses: actions/upload-artifact@v7
         with:
           name: nupkg
           path: |

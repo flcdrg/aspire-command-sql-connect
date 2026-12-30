@@ -21,35 +21,56 @@ jobs:
           file: '/.+\.(nupkg|snupkg)$/'
           token: ${{ secrets.GITHUB_TOKEN }}
       - name: Verify packages against the published tag and commit
-        shell: python3 {0}
+        shell: pwsh
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          import os
-          from pathlib import Path
-          from xml.etree import ElementTree
-          from zipfile import ZipFile
+          $ErrorActionPreference = 'Stop'
+          $packageId = 'flcdrg.Aspire.Hosting.Sql.Commands.VsCode'
+          $tag = $env:RELEASE_TAG
+          $version = $tag -replace '^v', ''
+          $expected = @("$packageId.$version.nupkg", "$packageId.$version.snupkg")
+          $assets = @(Get-ChildItem -File | Where-Object { $_.Name -match '\.(?:snupkg|nupkg)$' })
+          $assetNames = @($assets | ForEach-Object { $_.Name })
 
-          package_id = "flcdrg.Aspire.Hosting.Sql.Commands.VsCode"
-          tag = os.environ["RELEASE_TAG"]
-          version = tag.removeprefix("v")
-          expected = {f"{package_id}.{version}.{ext}" for ext in ("nupkg", "snupkg")}
-          assets = {path.name for path in Path.cwd().glob("*.*nupkg")}
-          if not tag.startswith("v") or assets != expected:
-              raise SystemExit(f"Expected {sorted(expected)} for {tag}, found {sorted(assets)}")
+          if (-not $tag.StartsWith('v') -or (Compare-Object -ReferenceObject $expected -DifferenceObject $assetNames)) {
+              throw "Expected $($expected -join ', ') for $tag, found $($assetNames -join ', ')"
+          }
 
-          for asset in assets:
-              with ZipFile(asset) as package:
-                  manifest = ElementTree.fromstring(package.read(f"{package_id}.nuspec"))
-              metadata = manifest.find("{*}metadata")
-              if metadata is None:
-                  raise SystemExit(f"{asset}: missing package metadata")
-              if metadata.findtext("{*}id") != package_id or metadata.findtext("{*}version") != version:
-                  raise SystemExit(f"{asset}: package ID or version does not match {tag}")
-              repository = metadata.find("{*}repository")
-              if repository is None or repository.get("commit") != os.environ["GITHUB_SHA"]:
-                  raise SystemExit(f"{asset}: repository commit does not match the tagged commit")
-      - uses: actions/setup-dotnet@v6
+          foreach ($asset in $assets) {
+              $package = [System.IO.Compression.ZipFile]::OpenRead($asset.FullName)
+              try {
+                  $manifestEntry = $package.GetEntry("$packageId.nuspec")
+                  if ($null -eq $manifestEntry) {
+                      throw "$($asset.Name): missing $packageId.nuspec"
+                  }
+                  $reader = [System.IO.StreamReader]::new($manifestEntry.Open())
+                  try {
+                      [xml]$manifest = $reader.ReadToEnd()
+                  }
+                  finally {
+                      $reader.Dispose()
+                  }
+              }
+              finally {
+                  $package.Dispose()
+              }
+
+              $metadata = $manifest.SelectSingleNode("/*[local-name()='package']/*[local-name()='metadata']")
+              if ($null -eq $metadata) {
+                  throw "$($asset.Name): missing package metadata"
+              }
+              if ($metadata.SelectSingleNode("*[local-name()='id']").InnerText -ne $packageId -or
+                  $metadata.SelectSingleNode("*[local-name()='version']").InnerText -ne $version) {
+                  throw "$($asset.Name): package ID or version does not match $tag"
+              }
+              $repository = $metadata.SelectSingleNode("*[local-name()='repository']")
+              if ($null -eq $repository -or $repository.GetAttribute('commit') -ne $env:GITHUB_SHA) {
+                  throw "$($asset.Name): repository commit does not match the tagged commit"
+              }
+          }
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       - name: NuGet login
